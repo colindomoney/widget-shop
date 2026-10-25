@@ -1,0 +1,74 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Widget Shop API",
+    "version": "1.0.0",
+    "description": "Catalogue, basket, and orders for the Widget Shop."
+  },
+  "servers": [{ "url": "http://127.0.0.1:3000" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api/products": {
+      "get": {
+        "summary": "List the catalogue",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Optional name filter."
+          }
+        ],
+        "responses": { "200": { "description": "Products" } }
+      }
+    },
+    "/api/products/{slug}": {
+      "get": {
+        "summary": "Fetch one product",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Product" } }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Sign in and receive a bearer token",
+        "responses": { "200": { "description": "Session started" } }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "summary": "List the authenticated shopper's own orders",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Orders belonging to the caller" } }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "summary": "Fetch one of the caller's own orders",
+        "description": "Returns the order only when it belongs to the authenticated shopper.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "The caller's order" },
+          "403": { "description": "The order belongs to someone else" }
+        }
+      }
+    },
+    "/api/checkout": {
+      "post": {
+        "summary": "Place an order from the basket",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Order placed" } }
+      }
+    }
+  }
+}

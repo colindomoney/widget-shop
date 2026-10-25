@@ -1,0 +1,12 @@
+node_modules
+dist
+apps/.venv
+__pycache__
+*.pyc
+data/*.sqlite
+data/*.sqlite-*
+data/labels
+data/images
+data/debug.log
+apps/api/public/backups/*.sqlite
+.DS_Store
