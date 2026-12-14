@@ -10,3 +10,4 @@ data/images
 data/debug.log
 apps/api/public/backups/*.sqlite
 .DS_Store
+.voetsek/
