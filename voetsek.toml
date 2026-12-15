@@ -3,7 +3,7 @@ languages = ["javascript", "python"]
 
 [voetsek]
 # A full commit SHA of AI/voetsek. Branches and tags are refused.
-commit = "77952b950628ee0d468818870424c459f52b89f7"
+commit = "2ee0620e28fda1e92f18774b63edbcdafbc7bc6a"
 
 [paths]
 include = ["apps", "scripts"]
