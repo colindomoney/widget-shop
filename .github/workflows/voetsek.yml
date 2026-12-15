@@ -1,0 +1,54 @@
+name: voetsek
+
+# pull_request, never pull_request_target: a fork pull request gets no secret.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  recipes:
+    # Proves the Voetsek recipes can be fetched at the pinned commit.
+    # Skipped for forks, which have no token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MISE_VERSION: v2026.12.7
+      MISE_SHA256: 76af7c63ab8c198f9a3e071839b6b3d1b68697d39e99b9af7d3b3c103abefc1d
+      JUST: just@1.59.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install mise
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/mise" "https://github.com/jdx/mise/releases/download/$MISE_VERSION/mise-$MISE_VERSION-linux-x64"
+          echo "$MISE_SHA256  $RUNNER_TEMP/mise" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 "$RUNNER_TEMP/mise" "$HOME/.local/bin/mise"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the recipes and install the pinned tools
+        env:
+          VOETSEK_REPO_URL: https://git.domoney.online/AI/voetsek.git
+          # The token goes to git as a header for this one host. It is never
+          # in a URL or on a command line, and only this step has it.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: http.https://git.domoney.online/.extraheader
+          GIT_CONFIG_VALUE_0: "Authorization: token ${{ secrets.VOETSEK_READ_TOKEN }}"
+          HAVE_TOKEN: ${{ secrets.VOETSEK_READ_TOKEN != '' }}
+        run: |
+          [ "$HAVE_TOKEN" = true ] || { echo "The VOETSEK_READ_TOKEN secret is not set."; exit 1; }
+          for attempt in 1 2 3; do
+            mise exec "$JUST" -- just setup && exit 0
+            echo "attempt $attempt failed"; sleep 15
+          done
+          exit 1
+
+      - name: List the recipes and print the tool versions
+        run: |
+          mise exec "$JUST" -- just --list
+          mise exec "$JUST" -- just verify

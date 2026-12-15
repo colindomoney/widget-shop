@@ -1,0 +1,15 @@
+# Voetsek settings for this repo. See local/README.md in AI/voetsek.
+languages = ["javascript", "python"]
+
+[voetsek]
+# A full commit SHA of AI/voetsek. Branches and tags are refused.
+commit = "2ee0620e28fda1e92f18774b63edbcdafbc7bc6a"
+
+[paths]
+include = ["apps", "scripts"]
+
+[tiers.check]
+enabled = true
+
+[tiers.verify]
+enabled = true
